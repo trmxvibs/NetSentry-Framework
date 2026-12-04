@@ -7,53 +7,120 @@
 [![License](https://img.shields.io/github/license/trmxvibs/NetSentry-Framework?style=for-the-badge&color=22d3ee&labelColor=0d131f)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/trmxvibs/NetSentry-Framework?style=for-the-badge&color=10b981&labelColor=0d131f)](https://github.com/trmxvibs/NetSentry-Framework/stargazers)
 
-**Built for Authorized Security Assessments, Bug Bounty Recon, and Defensive Posture Auditing.**
+**Clean, fast, and modular security reconnaissance — built for Authorized Assessments, Bug Bounty Recon & Blue-Team Posture Audits.**
 
 </div>
 
 ---
 
-## ⚡ Overview
+## 📸 Live UI Screenshots
 
-**NetSentry-Framework** is a modular reconnaissance and security assessment platform featuring both a **hardened Flask Web Dashboard** and a **colorized CLI**, backed by SQLite scan history, multi-threaded scanning (`ThreadPoolExecutor`), and **PDF / HTML / JSON / SARIF v2.1.0** reporting.
+<table>
+  <tr>
+    <td align="center" width="60%">
+      <b>Tactical Web Dashboard</b><br /><br />
+      <img src="docs/screenshots/dashboard.png" alt="NetSentry Dashboard" width="100%" />
+    </td>
+    <td align="center" width="40%">
+      <b>Authenticated Login Gate</b><br /><br />
+      <img src="docs/screenshots/login.png" alt="NetSentry Login" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 🛡️ Key Capabilities
+## ⚡ Why NetSentry-Framework?
 
-| Category | Modules & Features |
+- **Dual Interface:** Run scans from an interactive **Cyber-Terminal Web Dashboard** or directly from your **CLI** (`netsentry`).
+- **Multi-Threaded Engine:** Parallel execution via `ThreadPoolExecutor` across **20+ specialized modules**.
+- **Actionable Grading:** Automated **0–100 Risk Score**, **A–F Security Header Grade**, and **SPF / DMARC / CAA** email/DNS posture checks.
+- **CI/CD Ready Exports:** Download executive **PDF** & **HTML** reports, or export **JSON** and **SARIF v2.1.0** for GitHub Code Scanning.
+- **Hardened by Design:** Werkzeug password hashing, authenticated API endpoints, `shell=False` command allowlist on `/execute`, and `NETSENTRY_SECRET_KEY` support.
+
+---
+
+## 🛡️ Module Matrix
+
+| Domain | What It Checks |
 | :--- | :--- |
-| **Recon & Network** | Nmap service/version scanning, SSL/TLS inspection, passive & active subdomain enum, zone transfer, Geo-Intel & Shodan Oracle |
-| **Web & Posture Audit** | **Security Headers & Cookie Grade (A–F)** (`HSTS`, `CSP`, `X-Frame-Options`, `HttpOnly`/`Secure`/`SameSite`), WAF & tech stack detection, CORS, clickjacking, broken link hijacking |
-| **Email & DNS Security** | **SPF**, **DMARC**, and **CAA** record auditing via `dnspython` |
-| **Cloud, K8s & API** | Firebase exposure, mobile config checks, Kubernetes exposure, GraphQL & API fuzzing |
-| **Reporting & CI/CD** | Executive **PDF** & **HTML** reports, plus structured **JSON** (`/api/export/<id>`) and **SARIF v2.1.0** (`/api/sarif/<id>`) exports |
-| **Security Hardening** | Werkzeug password hashing, authenticated API endpoints, `shell=False` diagnostic command allowlist on `/execute`, configurable `NETSENTRY_SECRET_KEY` |
+| **Recon & Network** | Nmap service & version detection, SSL/TLS inspection, passive & active subdomains, DNS zone transfer, Shodan Oracle |
+| **Headers & Cookies** | `HSTS`, `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `HttpOnly` / `Secure` / `SameSite` flags |
+| **Email & DNS Posture** | `SPF` (`-all` / `~all` / `+all`), `DMARC` policy enforcement, and `CAA` certificate authority restrictions |
+| **Web & API** | WAF fingerprinting, tech stack detection, CORS wildcard, clickjacking, broken link hijacking, GraphQL & API fuzzing |
+| **Cloud & Containers** | Firebase exposure, mobile configs, Kubernetes exposure, Elastic/Kibana checks |
+
+---
+
+## 📊 Live Sample Output
+
+Example scan run against a local test target (`127.0.0.1:8899`, `mode="medium"`):
+
+```text
+[★] RISK SCORE: 7/100 (LOW)
+----------------------------------------
+[*] TARGET: 127.0.0.1
+[*] MODE: MEDIUM
+
+[*] THE ORACLE (SHODAN DB):
+[✓] NO WAF DETECTED.
+
+Starting Nmap 7.98 ( https://nmap.org )
+PORT     STATE SERVICE       VERSION
+8899/tcp open  http          Apache httpd 2.4.49 (PHP 8.1.0)
+
+[*] SECURITY HEADERS & COOKIE AUDIT (http://127.0.0.1:8899):
+   [+] Header Grade: F (0/100)
+   [!] Missing Strict-Transport-Security — Enforces HTTPS connections (HSTS)
+   [!] Missing Content-Security-Policy — Mitigates XSS and data injection
+   [!] Missing X-Frame-Options — Protects against clickjacking
+   [!] Missing Referrer-Policy — Controls referrer leakage
+
+[*] EMAIL & DNS SECURITY POSTURE:
+   [i] Skipped (IP/localhost target has no public DNS records).
+```
+
+<details>
+<summary><b>Sample JSON Export (<code>GET /api/export/1</code>)</b></summary>
+
+```json
+{
+  "tool": "NetSentry-Framework",
+  "version": "2.1.0",
+  "target": "127.0.0.1:8899",
+  "mode": "medium",
+  "risk_score": 7,
+  "findings_count": 4,
+  "findings": [
+    { "line": 14, "level": "warning", "message": "Missing Strict-Transport-Security — Enforces HTTPS connections (HSTS)" },
+    { "line": 15, "level": "warning", "message": "Missing Content-Security-Policy — Mitigates XSS and data injection" }
+  ]
+}
+```
+
+</details>
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone & Install
+### 1. Install
 ```bash
 git clone https://github.com/trmxvibs/NetSentry-Framework.git
 cd NetSentry-Framework
 pip install -e .
 ```
-*(Or install dependencies directly with `pip install -r requirements.txt`.)*
+*(Or install dependencies with `pip install -r requirements.txt`.)*
 
-### 2. Launch Web Dashboard
+### 2. Start the Web Dashboard
 ```bash
 netsentry-web
 # or: python app.py
 ```
-- **Default Login:** `lokesh` / `lokesh` *(change immediately via Dashboard or `/change_password`)*
-- **Environment Variables (optional):**
-  - `NETSENTRY_PORT` — Server port (default `5000`, skips interactive prompt)
-  - `NETSENTRY_SECRET_KEY` — Custom Flask session secret
-  - `NETSENTRY_DB_PATH` — Custom SQLite database path (default `netsentry.db`)
+- **Default Login:** `lokesh` / `lokesh` *(change immediately after first login)*
+- **Optional Env Vars:** `NETSENTRY_PORT` (default `5000`), `NETSENTRY_SECRET_KEY`, `NETSENTRY_DB_PATH`
 
-### 3. Run CLI Scanner
+### 3. Run the CLI Scanner
 ```bash
 netsentry -t example.com -m medium -o
 # or: python cli_tool.py -t example.com -m advance -o
@@ -69,20 +136,20 @@ netsentry -t example.com -m medium -o
 
 ---
 
-## 🔌 Web API Endpoints (Authenticated)
+## 🔌 Authenticated API Endpoints
 
 | Endpoint | Method | Description |
 | :--- | :--- | :--- |
 | `/scan` | `POST` | Launch background scan (`domain`, `mode`, `custom_flags`) |
 | `/api/scans` | `GET` | List all recorded scans |
-| `/report/<id>` | `GET` | View interactive HTML report |
-| `/download/<id>` | `GET` | Download PDF report (in-memory stream) |
-| `/api/export/<id>` | `GET` | Export structured JSON report |
-| `/api/sarif/<id>` | `GET` | Export **SARIF v2.1.0** report for GitHub / IDEs |
+| `/report/<id>` | `GET` | Interactive HTML report |
+| `/download/<id>` | `GET` | PDF report (streamed in-memory) |
+| `/api/export/<id>` | `GET` | Structured JSON report |
+| `/api/sarif/<id>` | `GET` | **SARIF v2.1.0** report for GitHub / IDEs |
 
 ---
 
-## 🧪 Running Tests
+## 🧪 Tests
 
 ```bash
 python -m unittest discover -s tests -v
@@ -98,5 +165,5 @@ python -m unittest discover -s tests -v
 ---
 
 <div align="center">
-  <sub>Maintained by <a href="https://github.com/trmxvibs">Lokesh Kumar (@trmxvibs)</a> · <a href="https://trmxvibs.github.io/">trmxvibs.github.io</a></sub>
+  <sub>Crafted by <a href="https://github.com/trmxvibs">Lokesh Kumar (@trmxvibs)</a> · <a href="https://trmxvibs.github.io/">trmxvibs.github.io</a></sub>
 </div>
