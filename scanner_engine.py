@@ -18,6 +18,8 @@ from modules.risk import calculate_risk_score
 from modules.ai_strategist import analyze_attack_strategy
 from modules.k8s_hunter import check_k8s_exposure
 from modules.dark_intel import search_leaks
+from modules.headers_audit import audit_security_headers
+from modules.email_dns_sec import audit_email_dns_security
 from modules.vulnerability import (
     deep_vuln_scanner, check_cve_vulnerabilities, directory_buster, 
     check_mass_takeover, enumerate_cms_users, check_ssrf, 
@@ -66,6 +68,8 @@ def scan_target(domain, mode="basic", custom_flags="", previous_result=None, web
             futures["cors"] = executor.submit(check_cors, clean_host)
             futures["clickjack"] = executor.submit(check_clickjacking, clean_host)
             futures["cache"] = executor.submit(check_cache_poisoning, clean_host)
+            futures["headers_audit"] = executor.submit(audit_security_headers, clean_host)
+            futures["email_dns"] = executor.submit(audit_email_dns_security, clean_host)
         
         if mode == "advance":
             futures["zone"] = executor.submit(check_zone_transfer, clean_host)
@@ -140,6 +144,8 @@ def scan_target(domain, mode="basic", custom_flags="", previous_result=None, web
     if "rate" in results_dict: final.append(results_dict["rate"])
     if "graphql" in results_dict: final.append(results_dict["graphql"])
     if "cache" in results_dict: final.append(results_dict["cache"])
+    if "headers_audit" in results_dict: final.append(results_dict["headers_audit"])
+    if "email_dns" in results_dict: final.append(results_dict["email_dns"])
 
     # 4. Web Data & API
     spider_res = results_dict.get("spider", ("", set()))

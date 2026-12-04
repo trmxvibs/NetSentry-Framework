@@ -28,6 +28,7 @@ from fpdf import FPDF
 # [MODULE IMPORTS]
 from scanner_engine import scan_target, get_system_info
 from modules.report_builder import generate_html_report
+from modules.sarif_export import build_sarif_report, build_json_report
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("NETSENTRY_SECRET_KEY") or secrets.token_hex(32)
@@ -281,6 +282,30 @@ def view_report(id):
         return Response(html_content, mimetype='text/html')
         
     return "Scan not found", 404
+
+
+# --- JSON & SARIF EXPORT ROUTES ---
+@app.route('/api/export/<int:id>')
+@login_required
+def export_json(id):
+    conn = get_db()
+    scan = conn.execute('SELECT * FROM scans WHERE id=?', (id,)).fetchone()
+    conn.close()
+    if not scan:
+        return jsonify({'error': 'Scan not found'}), 404
+    return jsonify(build_json_report(scan['domain'], scan['result']))
+
+
+@app.route('/api/sarif/<int:id>')
+@login_required
+def export_sarif(id):
+    conn = get_db()
+    scan = conn.execute('SELECT * FROM scans WHERE id=?', (id,)).fetchone()
+    conn.close()
+    if not scan:
+        return jsonify({'error': 'Scan not found'}), 404
+    return jsonify(build_sarif_report(scan['domain'], scan['result']))
+
 
 # --- LAN IP HELPER ---
 def get_lan_ip():
