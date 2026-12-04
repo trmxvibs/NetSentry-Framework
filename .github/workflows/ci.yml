@@ -31,4 +31,4 @@ jobs:
         run: python -m compileall -q app.py cli_tool.py database_setup.py scanner_engine.py modules tests
 
       - name: Run test suite
-        run: pytest -v
+        run: python -m pytest -v

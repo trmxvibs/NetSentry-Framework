@@ -35,3 +35,7 @@ netsentry-web = "app:main"
 [tool.setuptools]
 py-modules = ["app", "cli_tool", "database_setup", "scanner_engine"]
 packages = ["modules"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
