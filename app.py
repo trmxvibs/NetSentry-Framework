@@ -13,6 +13,9 @@ import logging
 import subprocess
 import os
 import re
+import secrets
+import shlex
+import io
 import urllib3
 import socket
 import sys
@@ -27,8 +30,9 @@ from scanner_engine import scan_target, get_system_info
 from modules.report_builder import generate_html_report
 
 app = Flask(__name__)
-app.secret_key = "NETSENTRY_ULTIMATE_KEY"
-DB_NAME = "netsentry.db"
+app.secret_key = os.environ.get("NETSENTRY_SECRET_KEY") or secrets.token_hex(32)
+DB_NAME = os.environ.get("NETSENTRY_DB_PATH", "netsentry.db")
+app.config["DB_NAME"] = DB_NAME
 
 # Disable default Flask logs for cleaner terminal
 log = logging.getLogger('werkzeug')
@@ -38,25 +42,28 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 DISCORD_WEBHOOK = ""
 
 # --- DATABASE INIT (SECURE) ---
-def init_db_secure():
-    init_db() 
-    conn = sqlite3.connect(DB_NAME)
+def init_db_secure(db_path=None):
+    target_db = db_path or app.config.get("DB_NAME", DB_NAME)
+    init_db(target_db)
+    conn = sqlite3.connect(target_db)
     cursor = conn.cursor()
-    
+
     # Check/Create Default User 'lokesh'
-    user = cursor.execute("SELECT * FROM users WHERE username='lokesh'").fetchone()
+    user = cursor.execute("SELECT 1 FROM users WHERE username='lokesh'").fetchone()
     if not user:
         hashed_pw = generate_password_hash("lokesh")
         cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", ('lokesh', hashed_pw))
         print("[+] Default User Created: lokesh / lokesh (SECURE HASH)")
-        
+
     conn.commit()
     conn.close()
 
+
 init_db_secure()
 
+
 def get_db():
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(app.config.get("DB_NAME", DB_NAME))
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -132,6 +139,7 @@ def change_password():
 def index(): return render_template('dashboard.html')
 
 @app.route('/api/me')
+@login_required
 def my_info(): return jsonify(get_system_info())
 
 @app.route('/factory_reset', methods=['POST'])
@@ -144,17 +152,28 @@ def factory_reset():
     conn.close()
     return jsonify({'status': 'System Wipe Complete'})
 
+ALLOWED_DIAGNOSTIC_COMMANDS = {"nmap", "ping", "whois", "dig", "nslookup", "host", "traceroute", "tracert"}
+
+
 @app.route('/execute', methods=['POST'])
 @login_required
 def execute_command():
-    cmd = request.json.get('cmd')
-    blacklist = ["rm -rf", "format c:", ":(){ :|:& };:"]
-    if any(b in cmd for b in blacklist): return jsonify({'output': '[-] COMMAND BLOCKED'})
+    data = request.get_json(silent=True) or {}
+    cmd = (data.get('cmd') or '').strip()
+    if not cmd:
+        return jsonify({'output': '[-] Empty command'}), 400
     try:
-        process = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=15)
+        args = shlex.split(cmd)
+    except ValueError as e:
+        return jsonify({'output': f'[-] Invalid command syntax: {e}'}), 400
+    if not args or args[0].lower() not in ALLOWED_DIAGNOSTIC_COMMANDS:
+        return jsonify({'output': '[-] COMMAND BLOCKED: Only diagnostic tools (nmap, ping, whois, dig, nslookup, host, traceroute) are permitted.'}), 403
+    try:
+        process = subprocess.run(args, shell=False, capture_output=True, text=True, timeout=15)
         output = process.stdout + process.stderr or "[i] Executed."
         return jsonify({'output': output})
-    except Exception as e: return jsonify({'output': f'[-] Error: {str(e)}'})
+    except Exception as e:
+        return jsonify({'output': f'[-] Error: {str(e)}'})
 
 def background_scan(scan_id, domain, mode, custom_flags):
     conn = get_db()
@@ -164,7 +183,7 @@ def background_scan(scan_id, domain, mode, custom_flags):
     
     result = scan_target(domain, mode, custom_flags, previous_result=prev_res, webhook=DISCORD_WEBHOOK)
     
-    conn = sqlite3.connect(DB_NAME)
+    conn = sqlite3.connect(app.config.get("DB_NAME", DB_NAME))
     conn.execute("UPDATE scans SET status='Completed', result=? WHERE id=?", (result, scan_id))
     conn.commit()
     conn.close()
@@ -186,6 +205,7 @@ def scan():
     return jsonify({'msg': 'Scan Initiated'})
 
 @app.route('/api/scans')
+@login_required
 def get_scans():
     conn = get_db()
     scans = conn.execute('SELECT * FROM scans ORDER BY id DESC').fetchall()
@@ -232,9 +252,15 @@ def download(id):
                 pdf.chapter_title(f"MODULE: {title}")
                 pdf.chapter_body(content)
                 
-            filename = f"Report_{scan['id']}.pdf"
-            pdf.output(filename)
-            return send_file(filename, as_attachment=True)
+            pdf_bytes = pdf.output(dest='S').encode('latin-1')
+            buffer = io.BytesIO(pdf_bytes)
+            buffer.seek(0)
+            return send_file(
+                buffer,
+                mimetype='application/pdf',
+                as_attachment=True,
+                download_name=f"Report_{scan['id']}.pdf",
+            )
         except Exception as e: return f"Report Error: {str(e)}", 500
     return "Scan not found", 404
 
@@ -266,29 +292,33 @@ def get_lan_ip():
         return ip
     except: return "127.0.0.1"
 
-# --- MAIN ENTRY ---
-if __name__ == "__main__":
+def main():
     print("\n" + "="*50)
     print("      NET-SENTRY | ADVANCED RED TEAM FRAMEWORK")
     print("="*50)
 
-    # Port Selection
-    try:
-        port_input = input(">> Enter Port to listen on [Default 5000]: ").strip()
-        port = int(port_input) if port_input else 5000
-    except ValueError:
-        print("[!] Invalid port. Using default 5000.")
-        port = 5000
-    
+    port = int(os.environ.get("NETSENTRY_PORT", "5000"))
+    if sys.stdin.isatty() and "NETSENTRY_PORT" not in os.environ:
+        try:
+            port_input = input(">> Enter Port to listen on [Default 5000]: ").strip()
+            if port_input:
+                port = int(port_input)
+        except ValueError:
+            print("[!] Invalid port. Using default 5000.")
+            port = 5000
+
     lan_ip = get_lan_ip()
-    
+
     print("\n[+] SERVER STARTED SUCCESSFULLY!")
     print(f"    > Local Access:   http://127.0.0.1:{port}")
     print(f"    > Network Access: http://{lan_ip}:{port}")
-    print(f"    > Login:          lokesh / lokesh")
+    print("    > Login:          lokesh / lokesh")
     print("\n[i] Logs are hidden. Press CTRL+C to stop.")
     print("="*50 + "\n")
-    
-    # Run on 0.0.0.0 to allow LAN connections
 
     app.run(host='0.0.0.0', port=port, debug=False)
+
+
+# --- MAIN ENTRY ---
+if __name__ == "__main__":
+    main()

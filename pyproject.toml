@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netsentry-framework"
+version = "2.1.0"
+description = "Automated Reconnaissance, Vulnerability Assessment & Web/CLI Security Framework"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Lokesh Kumar", email = "trmxvibs@users.noreply.github.com" }
+]
+requires-python = ">=3.9"
+dependencies = [
+  "Flask>=3.0.0",
+  "requests>=2.31.0",
+  "dnspython>=2.4.2",
+  "beautifulsoup4>=4.12.2",
+  "fpdf>=1.7.2",
+  "python-whois>=0.8.0",
+  "Werkzeug>=3.0.1",
+  "urllib3>=2.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[project.scripts]
+netsentry = "cli_tool:main"
+netsentry-web = "app:main"
+
+[tool.setuptools]
+py-modules = ["app", "cli_tool", "database_setup", "scanner_engine"]
+packages = ["modules"]

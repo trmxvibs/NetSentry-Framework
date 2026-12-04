@@ -4,15 +4,20 @@
 #github - @trmxvibs
 #Madeinindia
 
+import os
 import sqlite3
+from werkzeug.security import generate_password_hash
 
-DB_NAME = "netsentry.db"
+DB_NAME = os.environ.get("NETSENTRY_DB_PATH", "netsentry.db")
 
-def init_db():
+
+def init_db(db_path=None):
+    """Initialize the SQLite database tables and default admin account."""
+    target_db = db_path or DB_NAME
     try:
-        conn = sqlite3.connect(DB_NAME)
+        conn = sqlite3.connect(target_db)
         cursor = conn.cursor()
-        
+
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS scans (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,17 +35,18 @@ def init_db():
             )
         ''')
 
-        admin = cursor.execute("SELECT * FROM users WHERE username='admin'").fetchone()
+        admin = cursor.execute("SELECT 1 FROM users WHERE username='admin'").fetchone()
         if not admin:
-            cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", ('admin', 'password'))
-            print("[+] Default User Created: admin / password")
+            hashed_pw = generate_password_hash("password")
+            cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", ('admin', hashed_pw))
+            print("[+] Default User Created: admin / password (SECURE HASH)")
 
         conn.commit()
         conn.close()
-        print(f"[+] Database '{DB_NAME}' initialized successfully.")
+        print(f"[+] Database '{target_db}' initialized successfully.")
     except Exception as e:
         print(f"[-] Database Error: {e}")
 
-if __name__ == "__main__":
 
+if __name__ == "__main__":
     init_db()
