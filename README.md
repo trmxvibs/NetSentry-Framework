@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:070b12,50:0d131f,100:10b981&height=200&section=header&text=NetSentry-Framework&fontSize=54&fontColor=34d399&fontAlignY=38&desc=Automated%20Reconnaissance%2C%20Security%20Posture%20%26%20Vulnerability%20Assessment&descSize=16&descAlignY=63&descColor=22d3ee&animation=fadeIn" width="100%" alt="NetSentry-Framework Banner" />
+<img src="docs/banner.svg" alt="NetSentry-Framework Banner" width="760" />
 
 [![CI](https://github.com/trmxvibs/NetSentry-Framework/actions/workflows/ci.yml/badge.svg)](https://github.com/trmxvibs/NetSentry-Framework/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-34d399?style=for-the-badge&logo=python&logoColor=white&labelColor=0d131f)](https://www.python.org/)
