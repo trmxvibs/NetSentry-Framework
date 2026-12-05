@@ -9,6 +9,8 @@
 
 **Clean, fast, and modular security reconnaissance — built for Authorized Assessments, Bug Bounty Recon & Blue-Team Posture Audits.**
 
+[🌐 Live Web Console (GitHub Pages)](https://trmxvibs.github.io/NetSentry-Framework/) · [🚀 Quick Start](#-quick-start) · [🧪 Proof & Evidence](#-proof--evidence) · [👨‍💻 Author](#-author--ecosystem)
+
 </div>
 
 ---
@@ -17,46 +19,42 @@
 
 <table>
   <tr>
-    <td align="center" width="60%">
-      <b>Tactical Web Dashboard</b><br /><br />
+    <td align="center" width="55%">
+      <b>Local Tactical Web Dashboard</b><br /><br />
       <img src="docs/screenshots/dashboard.png" alt="NetSentry Dashboard" width="100%" />
     </td>
-    <td align="center" width="40%">
-      <b>Authenticated Login Gate</b><br /><br />
-      <img src="docs/screenshots/login.png" alt="NetSentry Login" width="100%" />
+    <td align="center" width="45%">
+      <b>GitHub Pages Browser Scanner (<code>docs/</code>)</b><br /><br />
+      <img src="docs/screenshots/github_web.png" alt="NetSentry GitHub Pages Web Scanner" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <b>Authenticated System Lock Gate</b><br /><br />
+      <img src="docs/screenshots/login.png" alt="NetSentry Login Gate" width="55%" />
     </td>
   </tr>
 </table>
 
 ---
 
-## ⚡ Why NetSentry-Framework?
+## 🌐 GitHub Pages Web Scanner vs. Local Engine
 
-- **Dual Interface:** Run scans from an interactive **Cyber-Terminal Web Dashboard** or directly from your **CLI** (`netsentry`).
-- **Multi-Threaded Engine:** Parallel execution via `ThreadPoolExecutor` across **20+ specialized modules**.
-- **Actionable Grading:** Automated **0–100 Risk Score**, **A–F Security Header Grade**, and **SPF / DMARC / CAA** email/DNS posture checks.
-- **CI/CD Ready Exports:** Download executive **PDF** & **HTML** reports, or export **JSON** and **SARIF v2.1.0** for GitHub Code Scanning.
-- **Hardened by Design:** Werkzeug password hashing, authenticated API endpoints, `shell=False` command allowlist on `/execute`, and `NETSENTRY_SECRET_KEY` support.
-
----
-
-## 🛡️ Module Matrix
-
-| Domain | What It Checks |
-| :--- | :--- |
-| **Recon & Network** | Nmap service & version detection, SSL/TLS inspection, passive & active subdomains, DNS zone transfer, Shodan Oracle |
-| **Headers & Cookies** | `HSTS`, `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `HttpOnly` / `Secure` / `SameSite` flags |
-| **Email & DNS Posture** | `SPF` (`-all` / `~all` / `+all`), `DMARC` policy enforcement, and `CAA` certificate authority restrictions |
-| **Web & API** | WAF fingerprinting, tech stack detection, CORS wildcard, clickjacking, broken link hijacking, GraphQL & API fuzzing |
-| **Cloud & Containers** | Firebase exposure, mobile configs, Kubernetes exposure, Elastic/Kibana checks |
+| Mode | Where It Runs | What It Can Scan |
+| :--- | :--- | :--- |
+| **GitHub Pages Console (`docs/index.html`)** | Directly in your browser on GitHub (`Settings → Pages → /docs`) | Live **DNS-over-HTTPS** recon (`A`, `MX`, `SPF`, `DMARC`, `CAA`) + Email/DNS Posture Grade (`A–F`) |
+| **Full Local Engine (`netsentry-web` / `netsentry`)** | Your Linux, Termux, or Windows machine | Full **Nmap** port & service fingerprinting, **SSL/TLS**, **HTTP Security Headers & Cookie Grade**, **WAF**, **K8s**, **PDF / HTML / JSON / SARIF** reports |
 
 ---
 
-## 📊 Live Sample Output
+## 🧪 Proof & Evidence
 
-Example scan run against a local test target (`127.0.0.1:8899`, `mode="medium"`):
+### 1. Live Local Target Benchmark (`127.0.0.1:8899`, `mode="medium"`)
+Tested against a local HTTP server configured with `Apache/2.4.49`, `PHP/8.1.0`, wildcard CORS, and missing security headers:
 
 ```text
+=== SCAN COMPLETED IN 46.53s ===
+
 [★] RISK SCORE: 7/100 (LOW)
 ----------------------------------------
 [*] TARGET: 127.0.0.1
@@ -74,31 +72,36 @@ PORT     STATE SERVICE       VERSION
    [!] Missing Strict-Transport-Security — Enforces HTTPS connections (HSTS)
    [!] Missing Content-Security-Policy — Mitigates XSS and data injection
    [!] Missing X-Frame-Options — Protects against clickjacking
-   [!] Missing Referrer-Policy — Controls referrer leakage
 
-[*] EMAIL & DNS SECURITY POSTURE:
-   [i] Skipped (IP/localhost target has no public DNS records).
+=== ACCURACY CHECKS ===
+  Target identified: PASS
+  CORS wildcard detected: PASS
+  Clickjacking / X-Frame-Options: PASS
+  Risk score calculated: PASS
 ```
 
-<details>
-<summary><b>Sample JSON Export (<code>GET /api/export/1</code>)</b></summary>
-
-```json
-{
-  "tool": "NetSentry-Framework",
-  "version": "2.1.0",
-  "target": "127.0.0.1:8899",
-  "mode": "medium",
-  "risk_score": 7,
-  "findings_count": 4,
-  "findings": [
-    { "line": 14, "level": "warning", "message": "Missing Strict-Transport-Security — Enforces HTTPS connections (HSTS)" },
-    { "line": 15, "level": "warning", "message": "Missing Content-Security-Policy — Mitigates XSS and data injection" }
-  ]
-}
+### 2. Automated Test Suite (`10/10` Passing)
+```text
+$ python -m unittest discover -s tests -v
+test_execute_blocks_non_allowlisted_commands ... ok
+test_execute_rejects_empty_command ... ok
+test_login_and_access_scans ... ok
+test_protected_routes_require_login ... ok
+test_hash_password_is_deterministic_sha256 ... ok
+test_init_db_creates_tables_and_hashed_admin ... ok
+test_email_dns_skips_ip_target ... ok
+test_evaluate_dns_records ... ok
+test_evaluate_headers_grade_a_and_f ... ok
+test_json_and_sarif_export ... ok
+----------------------------------------------------------------------
+Ran 10 tests in 1.971s — OK
 ```
 
-</details>
+### 3. Security Hardening Verification
+- Unauthenticated `/api/scans` & `/api/me` requests → **`302 Redirect`** to `/login`
+- Non-allowlisted `/execute` command (`whoami`) → **`403 Blocked`** (`shell=False` allowlist)
+- Allowlisted `/execute` command (`ping -n 1 127.0.0.1`) → **`200 OK`**
+- Default passwords hashed via **Werkzeug PBKDF2** (`generate_password_hash`)
 
 ---
 
@@ -123,16 +126,7 @@ netsentry-web
 ### 3. Run the CLI Scanner
 ```bash
 netsentry -t example.com -m medium -o
-# or: python cli_tool.py -t example.com -m advance -o
 ```
-
-| Flag | Description |
-| :--- | :--- |
-| `-t, --target` | Target domain or IP address |
-| `-m, --mode` | Scan profile: `basic`, `medium`, `advance`, `custom` |
-| `--flags` | Custom Nmap flags |
-| `-o, --output` | Save clean report to `report_<target>.txt` |
-| `--config` | Reset CLI admin username & password |
 
 ---
 
@@ -149,11 +143,19 @@ netsentry -t example.com -m medium -o
 
 ---
 
-## 🧪 Tests
+## 👨‍💻 Author & Ecosystem
 
-```bash
-python -m unittest discover -s tests -v
-```
+**Lokesh Kumar (`@trmxvibs`)** — Security Researcher & CLI Automation Architect from India, building open-source security, OSINT, and Linux/Termux tooling.
+
+- 🌐 **Portfolio:** [trmxvibs.github.io](https://trmxvibs.github.io/)
+- 💻 **GitHub:** [github.com/trmxvibs](https://github.com/trmxvibs)
+- 📺 **YouTube:** [@trmxvibs](https://www.youtube.com/@trmxvibs)
+- 🛠️ **Related Projects:**
+  - **[Tool-X](https://github.com/trmxvibs/Tool-X)** — Centralized CLI installer for 1000+ security & OSINT tools
+  - **[wifi-audit-tool](https://github.com/trmxvibs/wifi-audit-tool)** — WiFi network scanning & auditing toolkit
+  - **[ip-tracker](https://github.com/trmxvibs/ip-tracker)** — IP & device fingerprinting tool
+  - **[pkgwrap](https://github.com/trmxvibs/pkgwrap)** — Universal CLI wrapper across 17 package managers
+  - **[EnvSanityCheck](https://github.com/trmxvibs/EnvSanityCheck)** — Pre-boot `.env` sanity validator
 
 ---
 
@@ -161,9 +163,3 @@ python -m unittest discover -s tests -v
 
 > **For authorized security testing and educational research only.**
 > Always obtain explicit written permission before scanning any target you do not own. The author is not responsible for misuse.
-
----
-
-<div align="center">
-  <sub>Crafted by <a href="https://github.com/trmxvibs">Lokesh Kumar (@trmxvibs)</a> · <a href="https://trmxvibs.github.io/">trmxvibs.github.io</a></sub>
-</div>

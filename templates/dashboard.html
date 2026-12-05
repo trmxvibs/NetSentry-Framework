@@ -1,532 +1,696 @@
-#Dashboard--HTML
-#Date-13/12/2025
-#Author- Lokesh Kumar
-#github - @trmxvibs
-#Madeinindia
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Net-Sentry  | GOD MODE</title>
-    
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
-    
-    <style>
-       
-        :root { 
-            --bg: #050505; 
-            --panel: #0a0f14; 
-            --border: #333; 
-            --green: #00ff41; 
-            --blue: #00d8ff; 
-            --red: #ff0055; 
-            --gold: #ffbd00; 
-            --text: #ccc;
-        }
-        
-        body { 
-            background-color: var(--bg); 
-            color: var(--text); 
-            font-family: 'Fira Code', monospace; 
-            margin: 0; 
-            height: 100vh; 
-            overflow: hidden; 
-            background-image: radial-gradient(#151515 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetSentry-Framework | Tactical Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #070b12;
+      --panel: rgba(13, 19, 31, 0.88);
+      --panel-solid: #0d131f;
+      --border: rgba(148, 163, 184, 0.18);
+      --green: #34d399;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --mono: 'JetBrains Mono', monospace;
+    }
 
-        /* --- MAIN LAYOUT (GRID) --- */
-        .main-layout {
-            display: grid;
-            grid-template-columns: 45% 1fr; /* Left (Terminal) | Right (Maps & Info) */
-            grid-template-rows: 50px 1fr 300px; /* Header | Top | Bottom */
-            gap: 10px;
-            padding: 10px;
-            height: 100vh;
-            box-sizing: border-box;
-        }
+    * { box-sizing: border-box; }
 
-        /* --- HEADER --- */
-        .header {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #000;
-            border-bottom: 2px solid var(--green);
-            padding: 0 20px;
-            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
-        }
-        .brand { font-size: 1.2rem; font-weight: bold; color: #fff; letter-spacing: 2px; }
-        .brand span { color: var(--green); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
 
-        /* --- PANELS --- */
-        .panel {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            position: relative;
-        }
-        .p-title {
-            background: #111;
-            color: var(--blue);
-            padding: 8px 12px;
-            font-size: 0.8rem;
-            border-bottom: 1px solid var(--border);
-            font-weight: bold;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(52, 211, 153, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(52, 211, 153, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: -2;
+    }
 
-        /* --- 1. TERMINAL  --- */
-        .area-term {
-            grid-column: 1 / 2;
-            grid-row: 2 / 4;
-            border: 1px solid var(--green);
-        }
-        #termLog {
-            flex-grow: 1;
-            padding: 15px;
-            overflow-y: auto;
-            font-size: 0.85rem;
-            line-height: 1.4;
-            white-space: pre-wrap;
-            scrollbar-width: thin;
-            scrollbar-color: var(--green) #000;
-        }
-        .input-area {
-            display: flex;
-            padding: 10px;
-            background: #000;
-            border-top: 1px solid var(--green);
-        }
-        #cmdInput {
-            flex-grow: 1;
-            background: transparent;
-            border: none;
-            color: var(--green);
-            font-family: inherit;
-            font-size: 1rem;
-            outline: none;
-        }
+    .bg-glow {
+      position: fixed;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 460px;
+      background: radial-gradient(ellipse, rgba(16, 185, 129, 0.16), rgba(34, 211, 238, 0.08), transparent 72%);
+      filter: blur(45px);
+      pointer-events: none;
+      z-index: -1;
+    }
 
-        /* --- 2. MAPS  --- */
-        .area-map {
-            grid-column: 2 / 3;
-            grid-row: 2 / 3;
-        }
-        #network-map, #geo-map { width: 100%; height: 100%; }
-        
-        /* --- 3. INFO & LOGS  --- */
-        .area-info {
-            grid-column: 2 / 3;
-            grid-row: 3 / 4;
-            display: grid;
-            grid-template-columns: 1fr 1fr; /* Logs | Intel */
-            gap: 10px;
-        }
-        .sub-panel {
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--border);
-            overflow-y: auto;
-        }
-        .sticky-head {
-            position: sticky; top: 0; background: #1a1a1a; padding: 5px; font-size: 0.75rem; font-weight: bold; border-bottom: 1px solid #333;
-        }
+    /* Boot & Sub-loader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .preloader.done { opacity: 0; visibility: hidden; }
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 3px solid rgba(52, 211, 153, 0.2);
+      border-top-color: var(--green);
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 0.9rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* --- TABLES & TEXT --- */
-        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-        td { padding: 5px; border-bottom: 1px solid #222; }
-        .btn-action { cursor: pointer; margin-right: 5px; text-decoration: underline; }
-        
-        .txt-red { color: var(--red); text-shadow: 0 0 5px var(--red); }
-        .txt-green { color: var(--green); }
-        .txt-blue { color: var(--blue); }
-        .txt-gold { color: var(--gold); font-weight: bold; }
-        .blink { animation: blink 1s infinite; }
-        @keyframes blink { 50% { opacity: 0; } }
+    .subloader-bar {
+      height: 3px;
+      width: 100%;
+      background: rgba(52, 211, 153, 0.12);
+      overflow: hidden;
+      display: none;
+    }
+    .subloader-bar.active { display: block; }
+    .subloader-bar::after {
+      content: '';
+      display: block;
+      height: 100%;
+      width: 35%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      animation: slideLoad 1.1s infinite ease-in-out;
+    }
+    @keyframes slideLoad {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(350%); }
+    }
 
-        /* MAP ICON */
-        .css-icon {
-            background-color: var(--red);
-            width: 12px; height: 12px;
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--red);
-            border: 2px solid #fff;
-        }
+    /* Top Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: rgba(7, 11, 18, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.35);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
 
-        /* SETTINGS MODAL */
-        #settingsModal {
-            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: #111; border: 2px solid var(--green); padding: 20px; width: 300px; z-index: 9999;
-            box-shadow: 0 0 30px rgba(0, 255, 65, 0.2); text-align: center;
-        }
-        #settingsModal input { width: 90%; padding: 8px; background: #000; border: 1px solid #333; color: #fff; margin: 10px 0; }
-        #settingsModal button { background: var(--green); color: #000; border: none; padding: 8px 15px; font-weight: bold; cursor: pointer; }
-    </style>
+    .brand {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .brand span { color: var(--green); }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+
+    .ip-pill {
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+    }
+
+    .h-btn {
+      background: var(--panel-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.34rem 0.7rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .h-btn:hover { border-color: var(--green); color: var(--green); }
+    .h-btn.danger { color: var(--red); border-color: rgba(248, 113, 113, 0.35); }
+
+    /* Quick Scan Strip */
+    .quick-scan-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 0.85rem 1.25rem;
+      background: rgba(13, 19, 31, 0.75);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .quick-scan-bar input,
+    .quick-scan-bar select {
+      background: #070b12;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      outline: none;
+    }
+    .quick-scan-bar input { flex: 1; min-width: 220px; }
+    .quick-scan-bar input:focus,
+    .quick-scan-bar select:focus { border-color: var(--green); }
+    .launch-btn {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #04130d;
+      border: 0;
+      padding: 0.58rem 1.1rem;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* Main Grid */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      min-height: calc(100vh - 125px);
+    }
+
+    .right-col {
+      display: grid;
+      grid-template-rows: 320px 1fr auto;
+      gap: 12px;
+    }
+
+    .bottom-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .p-title {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--cyan);
+      padding: 0.6rem 0.9rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Terminal */
+    .term-panel { border-color: rgba(52, 211, 153, 0.35); min-height: 540px; }
+    #termLog {
+      flex: 1;
+      padding: 0.9rem;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 620px;
+    }
+    .input-area {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background: #05080f;
+      border-top: 1px solid rgba(52, 211, 153, 0.3);
+      font-family: var(--mono);
+    }
+    #cmdInput {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+
+    /* Maps */
+    #network-map, #geo-map { width: 100%; height: 100%; min-height: 260px; background: #060a11; }
+    #geo-map { display: none; }
+
+    /* Tables & Intel */
+    .scroll-box { padding: 0.75rem; overflow: auto; max-height: 240px; }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.76rem; }
+    th, td { padding: 0.45rem 0.35rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+
+    .btn-action {
+      display: inline-block;
+      padding: 0.16rem 0.4rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      cursor: pointer;
+      text-decoration: none;
+      margin-right: 2px;
+      color: var(--text);
+    }
+    .btn-action:hover { border-color: var(--green); color: var(--green); }
+
+    .txt-green { color: var(--green); }
+    .txt-blue { color: var(--cyan); }
+    .txt-gold { color: var(--gold); }
+    .txt-red { color: var(--red); }
+
+    /* Author Deep Profile Strip */
+    .author-panel {
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+    }
+    .author-links { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+    .author-links a { color: var(--cyan); text-decoration: none; }
+    .author-links a:hover { text-decoration: underline; }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: min(380px, 92%);
+      background: var(--panel-solid);
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 1.4rem;
+    }
+    .modal-box input {
+      width: 100%;
+      padding: 0.65rem;
+      margin: 0.75rem 0;
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+    }
+
+    @media (max-width: 1024px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .bottom-split { grid-template-columns: 1fr; }
+      .right-col { grid-template-rows: 280px auto auto; }
+    }
+  </style>
 </head>
 <body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
 
-    <div class="main-layout">
-        
-        <div class="header">
-            <div class="brand">NET-SENTRY <span>v23.0</span></div>
-            <div style="font-size: 0.8rem;">
-                <span id="ipDisplay" style="color:var(--blue)">Connecting...</span> | 
-                <button onclick="openSettings()" style="background:none; border:1px solid #444; color:#ccc; cursor:pointer; margin:0 5px;">⚙️ SETTINGS</button>
-                <button onclick="factoryReset()" style="background:var(--red); color:#fff; border:none; cursor:pointer;">[WIPE DB]</button>
-                <a href="/logout" style="color:var(--red); margin-left:10px; text-decoration:none;">[EXIT]</a>
-            </div>
-        </div>
+  <div class="preloader" id="preloader">
+    <div class="spinner"></div>
+    <div style="font-family:var(--mono);color:var(--green);font-size:0.85rem;">BOOTING NET-SENTRY COMMAND CENTER...</div>
+  </div>
 
-        <div class="panel area-term">
-            <div class="p-title">
-                <span>>_ ROOT TERMINAL</span>
-                <span class="blink">●</span>
-            </div>
-            <div id="termLog">
-                <div class="txt-blue">System Online. Modules Loaded.</div>
-                <div class="txt-blue">Type 'help' for commands.</div>
-                <br>
-            </div>
-            <div class="input-area">
-                <span style="color:var(--green); margin-right:10px;">root@netsentry:~#</span>
-                <input type="text" id="cmdInput" autofocus autocomplete="off" spellcheck="false">
-            </div>
-        </div>
-
-        <div class="panel area-map">
-            <div class="p-title">
-                <span>TACTICAL DISPLAY</span>
-                <div style="font-size:0.7rem;">
-                    <button onclick="switchMap('topo')" style="color:var(--blue);background:none;border:none;cursor:pointer;">[TOPOLOGY]</button>
-                    <button onclick="switchMap('geo')" style="color:var(--gold);background:none;border:none;cursor:pointer;">[WORLD]</button>
-                </div>
-            </div>
-            <div id="network-map" style="display:block;"></div>
-            <div id="geo-map" style="display:none; background:#111;"></div>
-        </div>
-
-        <div class="area-info">
-            <div class="sub-panel">
-                <div class="sticky-head txt-gold">MISSION LOGS</div>
-                <table style="width:100%">
-                    <thead><tr><th>#</th><th>Target</th><th>Sts</th><th>Act</th></tr></thead>
-                    <tbody id="historyTable"></tbody>
-                </table>
-            </div>
-            <div class="sub-panel">
-                <div class="sticky-head txt-red">ACTIVE INTELLIGENCE</div>
-                <div id="intelBox" style="padding:10px; font-size:0.8rem;">Waiting for intel...</div>
-            </div>
-        </div>
+  <header class="header">
+    <div class="brand">
+      <span class="live-dot"></span>
+      NET-SENTRY <span>v2.1</span>
     </div>
-
-    <div id="settingsModal">
-        <h3 class="txt-green">SECURITY SETTINGS</h3>
-        <input type="password" id="newPass" placeholder="Enter New Password">
-        <button onclick="changePassword()">UPDATE</button>
-        <button onclick="document.getElementById('settingsModal').style.display='none'" style="background:#333; color:#fff;">CLOSE</button>
+    <div class="header-right">
+      <span class="ip-pill" id="ipDisplay">LAN: ... | WAN: ...</span>
+      <button class="h-btn" onclick="openSettings()">SETTINGS</button>
+      <button class="h-btn danger" onclick="factoryReset()">WIPE DB</button>
+      <a href="/logout" class="h-btn">LOGOUT</a>
     </div>
+  </header>
 
-    <script>
-        // --- VARIABLES ---
-        let network = null; // Vis.js instance
-        let geoMap = null;  // Leaflet instance
-        let geoMarker = null;
-        let cmdHistory = [];
-        let historyIndex = -1;
-        let lastId = 0; // For tracking new scans
+  <div class="subloader-bar" id="subloaderBar"></div>
 
-        // --- INITIALIZATION ---
-        fetch('/api/me')
-            .then(r => r.json())
-            .then(d => {                
-                document.getElementById('ipDisplay').innerText = `LAN: ${d.local_ip} | WAN: ${d.public_ip}`;
-            });
-            
-        initTopoMap(); 
-        // --- SETTINGS LOGIC ---
-        function openSettings() { document.getElementById('settingsModal').style.display = 'block'; }
-        
-        async function changePassword() {
-            const p = document.getElementById('newPass').value;
-            if(!p) return alert("Password cannot be empty");
-            const res = await fetch('/change_password', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({new_password: p})
-            });
-            const d = await res.json();
-            alert(d.status);
-            document.getElementById('settingsModal').style.display = 'none';
-        }
+  <form class="quick-scan-bar" id="quickScanForm">
+    <input type="text" id="quickTarget" placeholder="Enter target domain or IP (e.g. example.com or 127.0.0.1)" required />
+    <select id="quickMode">
+      <option value="basic">basic (Fast)</option>
+      <option value="medium" selected>medium (Standard + Headers/DNS)</option>
+      <option value="advance">advance (Full Recon)</option>
+    </select>
+    <button type="submit" class="launch-btn">LAUNCH SCAN</button>
+  </form>
 
-        // --- MAP SWITCHER ---
-        function switchMap(type) {
-            const topo = document.getElementById('network-map');
-            const geo = document.getElementById('geo-map');
-            
-            if(type === 'topo') {
-                topo.style.display = 'block';
-                geo.style.display = 'none';
-            } else {
-                topo.style.display = 'none';
-                geo.style.display = 'block';
-                // Initialize map only when visible to avoid grey box error
-                if(!geoMap) initGeoMap(); 
-                else geoMap.invalidateSize(); 
-            }
-        }
+  <main class="main-layout">
+    <!-- Left: Interactive Terminal -->
+    <section class="panel term-panel">
+      <div class="p-title">
+        <span>&gt;_ ROOT TERMINAL</span>
+        <span class="txt-green" id="scanStatusLabel">READY</span>
+      </div>
+      <div id="termLog">
+        <div class="txt-blue">NetSentry-Framework v2.1 Online. All modules loaded.</div>
+        <div class="txt-green">Type 'help' for commands, or use the Quick Scan bar above.</div>
+      </div>
+      <div class="input-area">
+        <span class="txt-green">root@netsentry:~#</span>
+        <input type="text" id="cmdInput" placeholder="help | scan example.com medium | ping -n 1 127.0.0.1" autocomplete="off" />
+      </div>
+    </section>
 
-        // --- TERMINAL ENGINE ---
-        const term = document.getElementById('termLog');
-        const input = document.getElementById('cmdInput');
+    <!-- Right: Tactical Map + Logs + Intel + Author -->
+    <section class="right-col">
+      <div class="panel">
+        <div class="p-title">
+          <span>TACTICAL DISPLAY</span>
+          <div>
+            <span class="btn-action txt-blue" onclick="switchMap('topo')">TOPOLOGY</span>
+            <span class="btn-action txt-gold" onclick="switchMap('geo')">GEO MAP</span>
+          </div>
+        </div>
+        <div id="network-map"></div>
+        <div id="geo-map"></div>
+      </div>
 
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                const cmd = this.value.trim();
-                if(cmd) {
-                    cmdHistory.push(cmd); historyIndex = cmdHistory.length;
-                    printLine(`root@netsentry:~# ${cmd}`, 'txt-green');
-                    processCommand(cmd);
-					
-                }
-                this.value = '';
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault(); if(historyIndex > 0) input.value = cmdHistory[--historyIndex];
-            } else if (e.key === 'ArrowDown') {
-                e.preventDefault(); if(historyIndex < cmdHistory.length-1) input.value = cmdHistory[++historyIndex]; else input.value='';
-            }
-        });
+      <div class="bottom-split">
+        <div class="panel">
+          <div class="p-title">
+            <span>MISSION LOGS</span>
+            <span id="scanCount">0 scans</span>
+          </div>
+          <div class="scroll-box">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Target</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="historyTable"></tbody>
+            </table>
+          </div>
+        </div>
 
-        function printLine(text, cls='') {
-    const div = document.createElement('div');
-    if(cls) div.className = cls;
-    div.textContent = text; // Ye browser ko bolta hai: "Ise bas text ki tarah dikhao, run mat karo"
-    document.getElementById('termLog').appendChild(div);
-    document.getElementById('termLog').scrollTop = document.getElementById('termLog').scrollHeight;
-}
-        function printHTML(html) {
-            term.innerHTML += `<div>${html}</div>`;
-            term.scrollTop = term.scrollHeight;
-        }
+        <div class="panel">
+          <div class="p-title">
+            <span>ACTIVE INTELLIGENCE</span>
+            <span class="txt-gold" id="riskBadge">RISK: —</span>
+          </div>
+          <div class="scroll-box" id="intelSummary" style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);">
+            Run or select a scan to inspect risk score, open ports, headers grade, and DNS posture.
+          </div>
+        </div>
+      </div>
 
-        // --- UPDATED COMMAND PROCESSOR ---
-async function processCommand(raw) {
-    const parts = raw.match(/(?:[^\s"]+|"[^"]*")+/g).map(s => s.replace(/^"|"$/g, ''));
-    const cmd = parts[0].toLowerCase();
-    
-    // 1. INTERNAL COMMANDS (Net-Sentry Specific)
-    if (cmd === 'help') {
-                printHTML(`
-                <table class="help-tbl" style="width:100%; color:#aaa;">
-                    <tr><td colspan="2" class="txt-blue" style="padding-bottom:5px; font-weight:bold;">SCANNING MODES:</td></tr>
-                    <tr><td class="txt-gold">scan &lt;target&gt;</td><td>Basic Scan (Fast, Top 100 Ports)</td></tr>
-                    <tr><td class="txt-gold">scan &lt;target&gt; medium</td><td>Standard (Versions, 1000 Ports)</td></tr>
-                    <tr><td class="txt-gold">scan &lt;target&gt; advance</td><td>Full Power (Vulns, Fuzzing, Spider)</td></tr>
-                    <tr><td class="txt-gold">scan &lt;target&gt; custom "flags"</td><td>Manual Nmap Flags</td></tr>
-                    
-                    <tr><td colspan="2" class="txt-blue" style="padding-top:10px; padding-bottom:5px; font-weight:bold;">TOOLS:</td></tr>
-                    <tr><td class="txt-gold">man &lt;tool&gt;</td><td>Cheat Sheets (nmap, hydra, sqlmap)</td></tr>
-                    <tr><td class="txt-gold">exec &lt;cmd&gt;</td><td>Run System Command (ping, whois)</td></tr>
-                    
-                    <tr><td colspan="2" class="txt-blue" style="padding-top:10px; padding-bottom:5px; font-weight:bold;">SYSTEM:</td></tr>
-                    <tr><td class="txt-gold">reset</td><td>Wipe Database</td></tr>
-                    <tr><td class="txt-gold">clear</td><td>Clear Screen</td></tr>
-                </table>`);
-            }
-    else if (cmd === 'scan') {
-        if(!parts[1]) return printLine("Error: Target required.", 'txt-red');
-        let mode = parts[2] || "basic";
-        printLine(`> Initiating ${mode.toUpperCase()} scan on ${parts[1]}...`, 'txt-blue');
-        await fetch('/scan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({domain: parts[1], mode}) });
-        poll();
+      <div class="panel author-panel">
+        <div>
+          <strong class="txt-green">Lokesh Kumar (@trmxvibs)</strong> · Security Researcher &amp; CLI Architect (India)
+        </div>
+        <div class="author-links">
+          <a href="https://trmxvibs.github.io/" target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+          <a href="https://github.com/trmxvibs" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://github.com/trmxvibs/Tool-X" target="_blank" rel="noopener noreferrer">Tool-X ↗</a>
+          <a href="https://www.youtube.com/@trmxvibs" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;font-family:var(--mono);color:var(--green);">Update Operator Password</h3>
+      <input type="password" id="newPass" placeholder="New secure password" />
+      <div style="display:flex;gap:0.5rem;">
+        <button class="launch-btn" style="flex:1;" onclick="changePassword()">SAVE</button>
+        <button class="h-btn" style="flex:1;" onclick="closeSettings()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let geoMap = null;
+    let lastId = null;
+    let cmdHistory = [];
+    let historyIndex = -1;
+
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('preloader')?.classList.add('done'), 260);
+    });
+
+    fetch('/api/me')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('ipDisplay').textContent = `LAN: ${d.local_ip} | WAN: ${d.public_ip}`;
+      })
+      .catch(() => {});
+
+    function initTopoMap(nodesList = [{ id: 1, label: 'NetSentry\nCore', color: '#34d399' }]) {
+      const container = document.getElementById('network-map');
+      if (!container || typeof vis === 'undefined') return;
+      const nodes = new vis.DataSet(nodesList);
+      const edges = new vis.DataSet(nodesList.slice(1).map(n => ({ from: 1, to: n.id, color: '#22d3ee' })));
+      new vis.Network(container, { nodes, edges }, {
+        nodes: { shape: 'dot', size: 16, font: { color: '#e2e8f0', face: 'JetBrains Mono' } },
+        physics: { stabilization: true }
+      });
     }
-    else if (cmd === 'man') {
-        // ... (Purana man code same rakhein) ...
-        if(parts[1] === 'nmap') printHTML(`<div class="txt-blue">NMAP:</div>-sS (Stealth) | -sV (Version) | -O (OS)`);
-        else printLine("Manuals: nmap, hydra", 'txt-red');
+
+    function initGeoMap() {
+      if (typeof L === 'undefined') return;
+      geoMap = L.map('geo-map').setView([20.5937, 78.9629], 4);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(geoMap);
     }
-    else if (cmd === 'clear') { term.innerHTML = ""; }
-    else if (cmd === 'reset') { factoryReset(); }
-    
-    
-    else {
-        printLine(`> Executing on System Shell: ${raw}`, 'txt-gold');
-        
+
+    function switchMap(type) {
+      const topo = document.getElementById('network-map');
+      const geo = document.getElementById('geo-map');
+      if (type === 'topo') {
+        topo.style.display = 'block';
+        geo.style.display = 'none';
+      } else {
+        topo.style.display = 'none';
+        geo.style.display = 'block';
+        if (!geoMap) initGeoMap();
+        else geoMap.invalidateSize();
+      }
+    }
+
+    function openSettings() { document.getElementById('settingsModal').classList.add('open'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+
+    async function changePassword() {
+      const p = document.getElementById('newPass').value;
+      if (!p) return alert('Password cannot be empty');
+      const res = await fetch('/change_password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ new_password: p })
+      });
+      const d = await res.json();
+      alert(d.status);
+      closeSettings();
+    }
+
+    const term = document.getElementById('termLog');
+    const input = document.getElementById('cmdInput');
+
+    function printLine(text, cls = '') {
+      const div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = text;
+      term.appendChild(div);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    async function launchScan(domain, mode = 'basic') {
+      document.getElementById('subloaderBar').classList.add('active');
+      document.getElementById('scanStatusLabel').textContent = 'SCANNING...';
+      printLine(`> Initiating ${mode.toUpperCase()} scan on ${domain}...`, 'txt-blue');
+      await fetch('/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain, mode })
+      });
+      poll();
+    }
+
+    document.getElementById('quickScanForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const target = document.getElementById('quickTarget').value.trim();
+      const mode = document.getElementById('quickMode').value;
+      if (target) launchScan(target, mode);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const cmd = input.value.trim();
+        if (cmd) {
+          cmdHistory.push(cmd);
+          historyIndex = cmdHistory.length;
+          printLine(`root@netsentry:~# ${cmd}`, 'txt-green');
+          processCommand(cmd);
+        }
+        input.value = '';
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (historyIndex > 0) input.value = cmdHistory[--historyIndex];
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        input.value = historyIndex < cmdHistory.length - 1 ? cmdHistory[++historyIndex] : '';
+      }
+    });
+
+    async function processCommand(raw) {
+      const matches = raw.match(/(?:[^\s"]+|"[^"]*")+/g);
+      if (!matches) return;
+      const parts = matches.map(s => s.replace(/^"|"$/g, ''));
+      const cmd = parts[0].toLowerCase();
+
+      if (cmd === 'help') {
+        printLine('Commands: scan <target> [basic|medium|advance] | ping <host> | whois <domain> | reset | clear', 'txt-blue');
+      } else if (cmd === 'scan') {
+        if (!parts[1]) return printLine('Error: Target required.', 'txt-red');
+        await launchScan(parts[1], parts[2] || 'basic');
+      } else if (cmd === 'clear') {
+        term.innerHTML = '';
+      } else if (cmd === 'reset') {
+        await factoryReset();
+      } else {
         try {
-            const res = await fetch('/execute', {
-                method: 'POST', 
-                headers: {'Content-Type':'application/json'},
-                body: JSON.stringify({cmd: raw}) // Send full raw command
-            });
-            const data = await res.json();
-            // Print Output line by line
-            data.output.split('\n').forEach(l => printLine(l));
-        } catch(e) {
-            printLine("Error connecting to system bridge.", 'txt-red');
+          const res = await fetch('/execute', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cmd: raw })
+          });
+          const data = await res.json();
+          (data.output || '').split('\n').forEach(l => printLine(l));
+        } catch {
+          printLine('Error connecting to system bridge.', 'txt-red');
         }
+      }
     }
-}
 
-        async function factoryReset() {
-            if(!confirm("WARNING: This will wipe all data. Continue?")) return;
-            await fetch('/factory_reset', {method:'POST'});
-            printLine("> Database Reset Successful.", 'txt-red');
-            poll();
+    async function factoryReset() {
+      if (!confirm('WARNING: This will wipe all scan history. Continue?')) return;
+      await fetch('/factory_reset', { method: 'POST' });
+      printLine('> Database Reset Successful.', 'txt-red');
+      poll();
+    }
+
+    let cachedScans = [];
+
+    async function poll() {
+      try {
+        const res = await fetch('/api/scans');
+        const scans = await res.json();
+        cachedScans = scans;
+        document.getElementById('scanCount').textContent = `${scans.length} scans`;
+
+        const anyRunning = scans.some(s => s.status === 'Running...');
+        document.getElementById('subloaderBar').classList.toggle('active', anyRunning);
+        document.getElementById('scanStatusLabel').textContent = anyRunning ? 'SCANNING...' : 'READY';
+
+        let html = '';
+        scans.forEach((s, index) => {
+          const vid = scans.length - index;
+          const color = s.status === 'Completed' ? 'var(--green)' : 'var(--gold)';
+          html += `<tr>
+            <td class="txt-gold">${vid}</td>
+            <td>${s.domain}</td>
+            <td style="color:${color}">${s.status}</td>
+            <td>
+              <span class="btn-action txt-blue" onclick="loadScan(${s.id})">VIEW</span>
+              <a href="/report/${s.id}" target="_blank" class="btn-action txt-green">HTML</a>
+              <a href="/download/${s.id}" class="btn-action txt-gold">PDF</a>
+              <a href="/api/export/${s.id}" target="_blank" class="btn-action">JSON</a>
+              <a href="/api/sarif/${s.id}" target="_blank" class="btn-action">SARIF</a>
+              <span class="btn-action txt-red" onclick="del(${s.id})">X</span>
+            </td>
+          </tr>`;
+        });
+        document.getElementById('historyTable').innerHTML = html;
+
+        if (scans.length > 0 && scans[0].status === 'Completed' && lastId !== scans[0].id) {
+          lastId = scans[0].id;
+          loadScan(scans[0].id);
         }
+      } catch {}
+    }
 
-        // --- DATA POLLING & RENDERING ---
-        async function poll() {
-            const res = await fetch('/api/scans');
-            const scans = await res.json();
-            
-            let html = "";
-            scans.forEach((s, index) => {
-                // Reverse ID logic: Total - Index = Serial Number
-                let vid = scans.length - index;
-                let statusColor = s.status === 'Completed' ? 'var(--green)' : 'orange';
-                
-                html += `<tr>
-                    <td class="txt-gold">${vid}</td>
-                    <td>${s.domain}</td>
-                    <td style="color:${statusColor}">${s.status}</td>
-                    <td>
-                        <span class="btn-action txt-blue" onclick="loadScan(${s.id})">VIEW</span>
-                        <a href="/download/${s.id}" class="btn-action txt-gold">PDF</a>
-                        <a href="/report/${s.id}" target="_blank" class="btn-action txt-green">HTML</a>
-                        <span class="btn-action txt-red" onclick="del(${s.id})">X</span>
-                    </td>
-                </tr>`;
-            });
-            document.getElementById('historyTable').innerHTML = html;
+    function loadScan(id) {
+      const s = cachedScans.find(item => item.id === id);
+      if (!s) return;
+      printLine(`\n=== REPORT: ${s.domain} ===`, 'txt-blue');
+      printLine(s.result || '');
+      const m = (s.result || '').match(/RISK SCORE:\s*(\d+\/100[^\n]*)/);
+      document.getElementById('riskBadge').textContent = m ? `RISK: ${m[1]}` : 'RISK: N/A';
+      document.getElementById('intelSummary').textContent = (s.result || '').slice(0, 700);
+      initTopoMap([
+        { id: 1, label: 'NetSentry\nCore', color: '#34d399' },
+        { id: 2, label: s.domain, color: '#22d3ee' }
+      ]);
+    }
 
-            // Auto-load if new scan completed
-            if(scans.length > 0 && scans[0].status === 'Completed' && lastId !== scans[0].id) {
-                lastId = scans[0].id;
-                loadScan(scans[0].id);
-            }
-        }
+    function del(id) {
+      fetch(`/delete/${id}`, { method: 'POST' }).then(poll);
+    }
 
-        function del(id) {
-            fetch(`/delete/${id}`, {method:'POST'}).then(poll);
-        }
-
-        async function loadScan(id) {
-            const res = await fetch('/api/scans');
-            const scans = await res.json();
-            const data = scans.find(s => s.id === id);
-            if(!data) return;
-
-            // 1. Dump Report to Terminal
-            printLine(`\n--- LOADED: ${data.domain} ---`, 'txt-gold');
-            data.result.split('\n').forEach(l => {
-                if(l.includes("[☠️]") || l.includes("[!!!]")) printLine(l, 'txt-red');
-                else if(l.includes("[+]") || l.includes("[$$$]")) printLine(l, 'txt-green');
-                else if(l.includes("[*]")) printLine(l, 'txt-blue');
-                else printLine(l);
-            });
-
-            // 2. Populate Active Intel Box
-            let intelHtml = "";
-            if(data.result.includes("[☠️]")) intelHtml += "<div class='txt-red blink'>⚠️ CRITICAL THREATS DETECTED</div>";
-            if(data.result.includes("[$$$]")) intelHtml += "<div class='txt-gold'>💰 SECRETS / KEYS HARVESTED</div>";
-            if(data.result.includes("WAF DETECTED")) intelHtml += "<div class='txt-blue'>🛡️ FIREWALL ACTIVE</div>";
-            
-            const loc = data.result.match(/\[\+\] Country: (.*)/);
-            if(loc) intelHtml += `<div style="color:white; margin-top:5px;">📍 LOC: ${loc[1]}</div>`;
-            
-            document.getElementById('intelBox').innerHTML = intelHtml || "<span style='color:#555'>No critical intel found.</span>";
-
-            // 3. Update Maps
-            updateTopoMap(data.domain, data.result);
-            updateGeoMap(data.result);
-        }
-
-        // --- MAP FUNCTIONS ---
-        
-        // A. TOPOLOGY (Vis.js)
-        function initTopoMap() {
-            const container = document.getElementById('network-map');
-            network = new vis.Network(container, {nodes:[], edges:[]}, {
-                nodes: { font:{color:'#fff', face:'Fira Code'}, borderWidth:2, shadow:true },
-                physics: { stabilization: false },
-                interaction: { hover: true }
-            });
-        }
-
-        function updateTopoMap(domain, text) {
-            const nodes = [{id:1, label:domain, color:'#00d8ff', shape:'hexagon', size:30}];
-            const edges = [];
-            let id = 2;
-            
-            // Parse Ports
-            const ports = text.match(/\d+\/tcp open/g) || [];
-            ports.forEach(p => {
-                nodes.push({id:id++, label:p.split('/')[0], color:'#00ff41', shape:'dot'});
-                edges.push({from:1, to:id-1});
-            });
-            
-            // Parse Threats
-            if(text.includes("[☠️]")) {
-                nodes.push({id:id++, label:'THREAT', color:'#ff0055', shape:'star', size:40});
-                edges.push({from:1, to:id-1});
-            }
-            // Parse Loot
-            if(text.includes("[$$$]")) {
-                nodes.push({id:id++, label:'LOOT', color:'#ffbd00', shape:'box'});
-                edges.push({from:1, to:id-1});
-            }
-
-            network.setData({nodes, edges});
-        }
-
-        // B. GEO MAP 
-        function initGeoMap() {
-            geoMap = L.map('geo-map').setView([20, 0], 2);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap &copy; CartoDB',
-                subdomains: 'abcd', maxZoom: 19
-            }).addTo(geoMap);
-        }
-
-        function updateGeoMap(text) {
-            // Extract [COORDS] lat,lon
-            const match = text.match(/\[COORDS\] (.*)/);
-            if(match && match[1]) {
-                const [lat, lon] = match[1].split(',').map(parseFloat);
-                
-                // Ensure map is initialized
-                if(!geoMap) initGeoMap();
-                // Remove old marker
-                if(geoMarker) geoMap.removeLayer(geoMarker);
-                
-                // Create Pulse Icon
-                const pulseIcon = L.divIcon({
-                    className: 'css-icon',
-                    html: '', // CSS handles the look
-                    iconSize: [12, 12]
-                });
-                
-                geoMarker = L.marker([lat, lon], {icon: pulseIcon}).addTo(geoMap);
-                geoMap.setView([lat, lon], 4); // Zoom in
-                
-                // Auto switch to World View
-                switchMap('geo');
-            }
-        }
-
-        // Start loop
-        setInterval(poll, 3000);
-    </script>
+    initTopoMap();
+    poll();
+    setInterval(poll, 4000);
+  </script>
 </body>
-
 </html>

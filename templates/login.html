@@ -1,30 +1,277 @@
-#loginfile
-#Date-13/12/2025
-#Author- Lokesh Kumar
-#github - @trmxvibs
-#Madeinindia
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Net-Sentry | Locked</title>
-    <style>
-        body{background:#000;color:#0f0;font-family:monospace;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;}
-        .box{border:1px solid #0f0;padding:40px;width:300px;text-align:center;box-shadow:0 0 20px #0f0;}
-        input{width:90%;padding:10px;margin:10px 0;background:#000;border:1px solid #0f0;color:#0f0;}
-        button{width:100%;padding:10px;background:#0f0;border:none;font-weight:bold;cursor:pointer;}
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetSentry-Framework | System Access</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: rgba(13, 19, 31, 0.88);
+      --border: rgba(52, 211, 153, 0.28);
+      --green: #34d399;
+      --cyan: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(52, 211, 153, 0.06) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: fixed;
+      width: 680px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.18), rgba(34, 211, 238, 0.08), transparent 70%);
+      filter: blur(45px);
+      pointer-events: none;
+      animation: pulseGlow 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { transform: scale(0.95); opacity: 0.75; }
+      to { transform: scale(1.08); opacity: 1; }
+    }
+
+    /* Boot Preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .preloader.done {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-ring {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid rgba(52, 211, 153, 0.18);
+      border-top-color: var(--green);
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+    }
+
+    .login-card {
+      position: relative;
+      width: min(420px, 100%);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      z-index: 2;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 1.5rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .error-box {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      color: var(--danger);
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--cyan);
+      margin-bottom: 0.35rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 1rem;
+      background: rgba(7, 11, 18, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--green);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.82rem;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #04130d;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .author-foot {
+      margin-top: 1.4rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .author-foot a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+  </style>
 </head>
 <body>
-    <div class="box">
-        <h2>SYSTEM LOCKED</h2>
-        {% if error %}<div style="color:red">{{ error }}</div>{% endif %}
-        <form method="post">
-            <input type="text" name="username" placeholder="admin" required>
-            <input type="password" name="password" placeholder="password" required>
-            <button>UNLOCK</button>
-        </form>
-    </div>
-</body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
 
+  <div class="preloader" id="preloader">
+    <div class="loader-ring"></div>
+    <div class="loader-text">INITIALIZING NET-SENTRY v2.1...</div>
+  </div>
+
+  <main class="login-card">
+    <div class="status-badge">
+      <span class="dot"></span>
+      <span>NET-SENTRY // AUTH GATE</span>
+    </div>
+    <h1>System Locked</h1>
+    <p class="subtitle">Authorized Security Assessment &amp; Reconnaissance Console</p>
+
+    {% if error %}
+    <div class="error-box">[!] {{ error }}</div>
+    {% endif %}
+
+    <form method="post" id="loginForm">
+      <label for="username">OPERATOR USERNAME</label>
+      <input type="text" id="username" name="username" placeholder="lokesh" autocomplete="username" required />
+
+      <label for="password">ACCESS PASSPHRASE</label>
+      <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+
+      <button type="submit" id="unlockBtn">AUTHENTICATE &amp; UNLOCK</button>
+    </form>
+
+    <div class="author-foot">
+      <span>Lokesh Kumar (@trmxvibs)</span>
+      <a href="https://github.com/trmxvibs/NetSentry-Framework" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('preloader')?.classList.add('done');
+      }, 280);
+    });
+    document.getElementById('loginForm')?.addEventListener('submit', () => {
+      const btn = document.getElementById('unlockBtn');
+      if (btn) btn.textContent = 'VERIFYING SESSION...';
+    });
+  </script>
+</body>
 </html>
